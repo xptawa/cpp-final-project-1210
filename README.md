@@ -29,11 +29,13 @@
 
 ## 三、开发环境
 
-- 编程语言：C++17
-- IDE：Dev-C++ / Visual Studio 2019 及以上
-- 编译器：g++ 8.0+（MinGW-w64）或 MSVC
+- 编程语言：C++11
+- IDE：Dev-C++ 5.11（Bloodshed）
+- 编译器：TDM-GCC 4.9.2（随 Dev-C++ 安装）
 - 代码托管：GitHub
 - 运行平台：Windows 10/11 控制台
+
+> **重要**：TDM-GCC 4.9.2 不支持 C++14/17，请勿使用结构化绑定（`auto [a, b] = ...`）、`std::filesystem`、`std::string_view`、`if constexpr` 等特性，否则编译不过。
 
 ## 四、编译与运行
 
@@ -43,11 +45,20 @@
 2. 把 `src/` 下的源文件加入工程
 3. 按 `F11` 编译运行
 
-### 方式二：命令行（g++）
+### 方式二：命令行
 
-```bash
-g++ -std=c++17 -O2 -o parcel.exe src/*.cpp
-./parcel.exe
+在项目根目录执行：
+
+```bat
+build.bat
+```
+
+脚本会自动寻找 `g++`（PATH 里没有时回退到 Dev-C++ 自带的 TDM-GCC），然后编译出 `parcel.exe`。
+
+也可以手动指定源文件——注意 Windows 下 g++ **不会**展开 `src/*.cpp` 通配符，必须逐个列出：
+
+```bat
+g++ -std=c++11 -O2 -o parcel.exe src\business.cpp src\feature.cpp src\file.cpp src\list.cpp src\main.cpp src\query.cpp src\sort.cpp src\stat.cpp src\ui.cpp
 ```
 
 > 源文件与数据文件统一使用 **UTF-8 无 BOM** 编码；程序启动时调用 `SetConsoleOutputCP(65001)` 切换控制台代码页，否则中文会乱码。
@@ -59,6 +70,7 @@ g++ -std=c++17 -O2 -o parcel.exe src/*.cpp
 ```
 .
 ├── README.md
+├── build.bat                 # 一键编译脚本
 ├── .gitignore
 ├── docs/
 │   ├── 01-场景定义书.md

@@ -66,3 +66,19 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# === 本项目追加 ===
+# IDE
+.vs/
+.vscode/
+*.user
+*.dev
+
+# 课程资料（教师下发，不入库）
+*.docx
+期末课程设计说明2026.docx
+课程设计报告模版.docx
+
+# 运行时产物
+data/parcels.bak
+data/operation.log

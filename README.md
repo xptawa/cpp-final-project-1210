@@ -59,7 +59,6 @@ g++ -std=c++17 -O2 -o parcel.exe src/*.cpp
 ```
 .
 ├── README.md
-├── main.cpp                  # 入口（M2 阶段迁入 src/）
 ├── .gitignore
 ├── docs/
 │   ├── 01-场景定义书.md
@@ -68,8 +67,21 @@ g++ -std=c++17 -O2 -o parcel.exe src/*.cpp
 │   └── 开发日志.md
 ├── data/
 │   └── parcels.txt           # 30 条样例数据
-└── src/                      # M2 阶段开始填充
+└── src/
+    ├── parcel.h              # 结构体与常量
+    ├── list.h / list.cpp     # 单链表（成员A）
+    ├── file.h / file.cpp     # 文件读写（成员B）
+    ├── business.h / .cpp     # 增删改、取件退件
+    ├── query.h / .cpp        # 查询（成员C）
+    ├── sort.h / .cpp         # 排序（成员C）
+    ├── stat.h / .cpp         # 统计（成员C）
+    ├── feature.h / .cpp      # 特色功能（成员D）
+    ├── ui.h / ui.cpp         # 菜单、校验、输出（成员D）
+    └── main.cpp              # 主程序调度（组长）
 ```
+
+> 当前进度：M2 骨架已搭好，头文件与函数签名齐全，函数体内是 `TODO` 注释。
+> **链表操作与文件读写的函数体必须由成员手写实现**，不得直接使用 AI 生成的实现。
 
 ## 六、样例数据说明
 

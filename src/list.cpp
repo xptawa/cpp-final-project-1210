@@ -1,25 +1,22 @@
 #include "list.h"
-#include <new>   // std::bad_alloc£¬´¦ÀínewÄÚ´æ·ÖÅäÊ§°Ü
+#include <new>   // std::bad_allocï¼Œå¤„ç† new å†…å­˜åˆ†é…å¤±è´¥
 
-// ´´½¨Ò»¸öĞÂ½áµã£¬°ÑÒ»Ìõ°ü¹üÊı¾İ¿½½ø½áµã£¬·µ»Ø½áµãµØÖ·
-Node* createNode(const Parcel& p) {
-    try {                                // try²¶»ñÄÚ´æ·ÖÅäÊ§°ÜÒì³£
-        Node* node = new Node;           // ¶ÑÉÏÉêÇëNode½áµãÄÚ´æ
-        node->data = p;                  // ½«´«ÈëµÄ°ü¹ü¿½±´½ø½áµãÊı¾İÓò
-        node->next = nullptr;            // ĞÂ½áµãnextÖÃ¿Õ£¬´ú±íÔİÊ±Ã»ÓĞºó¼Ì
-        return node;                     // ·µ»ØĞÂ½¨½áµãÖ¸Õë
-    }
-    catch (const std::bad_alloc&) {      // newÄÚ´æ²»×ãÅ×³öbad_alloc
-        return nullptr;                  // ´´½¨Ê§°Ü·µ»Ø¿ÕÖ¸Õë
-    }
-}
+// ============================================================
+// å•é“¾è¡¨æ¨¡å— â€”â€” è´Ÿè´£äººï¼šæˆå‘˜Aï¼ˆsqjgoatï¼‰
+// æ‰€æœ‰å‡½æ•°ä½“å¿…é¡»æ‰‹å†™ï¼Œç¦æ­¢ä½¿ç”¨ std::list / vector ç­‰å®¹å™¨
+// ============================================================
 
-// ¡¾µÚ1´ÎÌá½»µ½´Ë½áÊø£¡¡¿
+// åˆ›å»ºä¸€ä¸ªæ–°ç»“ç‚¹ï¼ŒæŠŠä¸€æ¡åŒ…è£¹æ•°æ®æ‹·è¿›ç»“ç‚¹ï¼Œè¿”å›ç»“ç‚¹åœ°å€
 Node* createNode(const Parcel& p) {
-    // TODO(æˆå‘˜A): new ä¸€ä¸ª Nodeï¼ŒæŠŠ p æ‹·è¿› dataï¼Œnext ç½® nullptr
-    //              è‹¥ new æŠ› bad_alloc éœ€å¤„ç†
-    (void)p;
-    return nullptr;
+    try {                                // try æ•è·å†…å­˜åˆ†é…å¤±è´¥å¼‚å¸¸
+        Node* node = new Node;           // å †ä¸Šç”³è¯· Node ç»“ç‚¹å†…å­˜
+        node->data = p;                  // å°†ä¼ å…¥çš„åŒ…è£¹æ‹·è´è¿›ç»“ç‚¹æ•°æ®åŸŸ
+        node->next = nullptr;            // æ–°ç»“ç‚¹ next ç½®ç©ºï¼Œä»£è¡¨æš‚æ—¶æ²¡æœ‰åç»§
+        return node;                     // è¿”å›æ–°å»ºç»“ç‚¹æŒ‡é’ˆ
+    }
+    catch (const std::bad_alloc&) {      // new å†…å­˜ä¸è¶³æŠ›å‡º bad_alloc
+        return nullptr;                  // åˆ›å»ºå¤±è´¥è¿”å›ç©ºæŒ‡é’ˆ
+    }
 }
 
 void appendNode(Node*& head, const Parcel& p) {

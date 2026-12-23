@@ -1,5 +1,8 @@
 #include "feature.h"
+#include "ui.h"       // validDate：parseDate 校验日期格式
 #include <iostream>
+#include <cstdlib>    // atoi
+#include <ctime>      // time / localtime / strftime
 
 using namespace std;
 
@@ -29,13 +32,49 @@ int daysInMonth(int year, int month) {
     return 31;                           // 其余月份 31 天
 }
 
+// 返回今天的日期字符串，格式 YYYY-MM-DD
+string todayString() {
+    time_t now = time(nullptr);          // 取得当前时间的秒数
+    struct tm* lt = localtime(&now);     // 转成本地时间结构
+    char buf[16];                        // 存放日期字符串
+    strftime(buf, sizeof(buf), "%Y-%m-%d", lt); // 格式化为 年-月-日
+    return string(buf);                  // 转成 string 返回
+}
+
+// 把年月日换算成“从公元 1 年起的总天数”，用于两个日期相减
+static long dateToSerial(int y, int m, int d) {
+    long days = 0;                       // 累计天数
+    for (int yy = 1; yy < y; ++yy) {     // 先累加之前每一整年的天数
+        days += isLeapYear(yy) ? 366 : 365; // 闰年 366 天，平年 365 天
+    }
+    for (int mm = 1; mm < m; ++mm) {     // 再累加当年之前每一个整月
+        days += daysInMonth(y, mm);      // 该月天数
+    }
+    days += d;                           // 最后加上当月第几天
+    return days;                         // 返回总天数
+}
+
+// 把 "YYYY-MM-DD" 解析成年、月、日，格式不对返回 false
+static bool parseDate(const string& s, int& y, int& m, int& d) {
+    if (!validDate(s)) {                 // 先复用日期校验
+        return false;
+    }
+    y = atoi(s.substr(0, 4).c_str());    // 前 4 位是年
+    m = atoi(s.substr(5, 2).c_str());    // 中间 2 位是月
+    d = atoi(s.substr(8, 2).c_str());    // 最后 2 位是日
+    return true;                         // 解析成功
+}
+
+// 计算滞留天数：today - inDate，入库当天为 0；日期非法返回 -1
 int stayDays(const string& inDate, const string& today) {
-    // TODO: 解析两个 YYYY-MM-DD，转成「距离某固定日期的天数」后相减
-    //       建议写一个 dateToSerial(y, m, d) 辅助函数
-    //       格式非法返回 -1
-    (void)inDate;
-    (void)today;
-    return -1;
+    int y1, m1, d1, y2, m2, d2;          // 存两个日期的年月日
+    if (!parseDate(inDate, y1, m1, d1)) { // 入库日期非法
+        return -1;
+    }
+    if (!parseDate(today, y2, m2, d2)) {  // 今天日期非法
+        return -1;
+    }
+    return (int)(dateToSerial(y2, m2, d2) - dateToSerial(y1, m1, d1)); // 总天数相减
 }
 
 string genPickCode(Node* head, const string& phone, const string& date) {

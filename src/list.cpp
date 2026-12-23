@@ -18,53 +18,33 @@ Node* createNode(const Parcel& p) {
         return nullptr;                  // 创建失败返回空指针
     }
 }
-
+//��һ���ύ 
 void appendNode(Node*& head, const Parcel& p) {
-    // TODO(成员A): 空表时 head 直接指向新结点
-    //              非空表时遍历到尾结点，把新结点挂到 tail->next
-    (void)head;
-    (void)p;
+    Node* newNode = createNode(p);
+    if (newNode == nullptr) {
+        return;
+    }
+    // ��������ͷָ��ֱ��ָ���½��
+    if (head == nullptr) {
+        head = newNode;
+        return;
+    }
+    // �ҵ����һ�����
+    Node* cur = head;
+    while (cur->next != nullptr) {
+        cur = cur->next;
+    }
+    cur->next = newNode;
 }
 
+// ���������������
 int listLength(Node* head) {
-    // TODO(成员A): 从头遍历计数
-    (void)head;
-    return 0;
+    int cnt = 0;
+    Node* cur = head;
+    while (cur != nullptr) {
+        cnt++;
+        cur = cur->next;
+    }
+    return cnt;
 }
-
-Node* findNode(Node* head, const std::string& code) {
-    // TODO(成员A): 遍历并比较 data.code，找到即返回
-    (void)head;
-    (void)code;
-    return nullptr;
-}
-
-Node* findPrev(Node* head, const std::string& code) {
-    // TODO(成员A): 目标若为头结点返回 nullptr；否则返回其前驱
-    (void)head;
-    (void)code;
-    return nullptr;
-}
-
-Node* findByPickCode(Node* head, const std::string& pickCode) {
-    // TODO(成员A): 遍历并比较 data.pickCode
-    (void)head;
-    (void)pickCode;
-    return nullptr;
-}
-
-bool deleteNode(Node*& head, const std::string& code) {
-    // TODO(成员A): 三种情况分别处理
-    //   1) 删头结点：head = head->next
-    //   2) 删中间/尾结点：prev->next = cur->next
-    //   3) 找不到返回 false
-    //   最后 delete cur，避免内存泄漏与野指针
-    (void)head;
-    (void)code;
-    return false;
-}
-
-void clearList(Node*& head) {
-    // TODO(成员A): 逐个 delete，最后 head 置 nullptr
-    (void)head;
-}
+//�ڶ����ύ 

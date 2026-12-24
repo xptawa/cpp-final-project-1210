@@ -1,7 +1,6 @@
 #include "feature.h"
 #include "ui.h"       // validDate：parseDate 校验日期格式
 #include <iostream>
-#include <cstdlib>    // atoi
 #include <ctime>      // time / localtime / strftime
 
 using namespace std;
@@ -59,9 +58,11 @@ static bool parseDate(const string& s, int& y, int& m, int& d) {
     if (!validDate(s)) {                 // 先复用日期校验
         return false;
     }
-    y = atoi(s.substr(0, 4).c_str());    // 前 4 位是年
-    m = atoi(s.substr(5, 2).c_str());    // 中间 2 位是月
-    d = atoi(s.substr(8, 2).c_str());    // 最后 2 位是日
+    // validDate 已经保证每一位都是数字，直接用字符相减算数值
+    y = (s[0] - '0') * 1000 + (s[1] - '0') * 100
+      + (s[2] - '0') * 10 + (s[3] - '0'); // 前 4 位是年
+    m = (s[5] - '0') * 10 + (s[6] - '0'); // 中间 2 位是月
+    d = (s[8] - '0') * 10 + (s[9] - '0'); // 最后 2 位是日
     return true;                         // 解析成功
 }
 
@@ -78,12 +79,33 @@ int stayDays(const string& inDate, const string& today) {
 }
 
 string genPickCode(Node* head, const string& phone, const string& date) {
-    // TODO: 前 4 位取 phone；后 2 位从 01 递增，
-    //       用 findByPickCode 检查是否已被占用，直到唯一
-    (void)head;
-    (void)phone;
-    (void)date;
-    return "";
+    int seq = 1;                         // 当日序号从 01 开始
+    for (Node* cur = head; cur != nullptr; cur = cur->next) { // 数一数当天已有多少件
+        if (cur->data.inDate == date) {  // 入库日期是同一天
+            ++seq;                       // 序号往后排
+        }
+    }
+    for (int i = 0; i < 99; ++i) {       // 最多尝试 99 个序号
+        if (seq > 99) {                  // 超过 99 无法生成
+            break;
+        }
+        // 用字符串拼接出 6 位取件码：手机尾号 + 序号十位 + 序号个位
+        string code = phone;             // 前 4 位是手机尾号
+        code += (char)('0' + seq / 10);  // 第 5 位：序号的十位
+        code += (char)('0' + seq % 10);  // 第 6 位：序号的个位
+        bool used = false;               // 这个取件码是否已被占用
+        for (Node* cur = head; cur != nullptr; cur = cur->next) { // 遍历链表查重
+            if (cur->data.pickCode == code) { // 已存在相同的取件码
+                used = true;             // 标记为已占用
+                break;                   // 不用再往下找
+            }
+        }
+        if (!used) {                     // 没被占用
+            return code;                 // 返回取件码
+        }
+        ++seq;                           // 被占用了，序号加一继续试
+    }
+    return "";                           // 生成失败返回空字符串
 }
 
 void showOverdue(Node* head) {

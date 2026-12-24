@@ -2,7 +2,6 @@
 #include "feature.h"   // daysInMonth：validDate 需要判断当月天数
 #include <iostream>
 #include <string>
-#include <cstdlib>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -45,27 +44,55 @@ int inputInt(const string& prompt, int lo, int hi) {
             return lo;  // 输入流结束，按最小值返回，避免死循环
         }
 
-        // 去掉首尾空白
-        string::size_type begin = line.find_first_not_of(" \t\r\n");
-        if (begin == string::npos) {
+        // 第一步：用两个 int 下标，手工去掉首尾的空格、Tab、回车
+        int begin = 0;
+        while (begin < (int)line.size() &&
+               (line[begin] == ' ' || line[begin] == '\t' || line[begin] == '\r')) {
+            ++begin;
+        }
+        int end = (int)line.size() - 1;
+        while (end >= begin &&
+               (line[end] == ' ' || line[end] == '\t' || line[end] == '\r')) {
+            --end;
+        }
+        if (begin > end) {  // 整行都是空白
             cout << "输入不能为空，请重新输入。" << endl;
             continue;
         }
-        string::size_type end = line.find_last_not_of(" \t\r\n");
-        line = line.substr(begin, end - begin + 1);
 
-        bool digitsOnly = true;
-        for (string::size_type i = 0; i < line.size(); ++i) {
-            char c = line[i];
-            if (i == 0 && c == '-') continue;
-            if (c < '0' || c > '9') { digitsOnly = false; break; }
+        // 第二步：检查 begin 到 end 之间是不是“可带负号的数字”
+        bool isNumber = true;
+        if (line[begin] == '-' && begin == end) {  // 只有一个负号不是数字
+            isNumber = false;
+        } else {
+            for (int i = begin; i <= end; ++i) {
+                if (i == begin && line[i] == '-') {
+                    continue;  // 第一位可以是负号
+                }
+                if (line[i] < '0' || line[i] > '9') {
+                    isNumber = false;
+                    break;
+                }
+            }
         }
-        if (!digitsOnly) {
+        if (!isNumber) {
             cout << "请输入数字。" << endl;
             continue;
         }
 
-        int value = atoi(line.c_str());
+        // 第三步：把字符一位一位换算成整数（相当于自己把字符转成整数）
+        int sign = 1;  // 正负号
+        int i = begin;
+        if (line[i] == '-') {
+            sign = -1;
+            ++i;
+        }
+        int value = 0;
+        for (; i <= end; ++i) {
+            value = value * 10 + (line[i] - '0');
+        }
+        value = value * sign;
+
         if (value < lo || value > hi) {
             cout << "超出范围，请输入 " << lo << " 到 " << hi << " 之间的数。" << endl;
             continue;
@@ -81,13 +108,27 @@ string inputLine(const string& prompt) {
         if (!getline(cin, line)) {
             return "";
         }
-        string::size_type begin = line.find_first_not_of(" \t\r\n");
-        if (begin == string::npos) {
+        // 用 int 下标找第一个和最后一个“不是空白”的字符
+        int begin = 0;
+        while (begin < (int)line.size() &&
+               (line[begin] == ' ' || line[begin] == '\t' || line[begin] == '\r')) {
+            ++begin;
+        }
+        int end = (int)line.size() - 1;
+        while (end >= begin &&
+               (line[end] == ' ' || line[end] == '\t' || line[end] == '\r')) {
+            --end;
+        }
+        if (begin > end) {  // 整行都是空白
             cout << "输入不能为空，请重新输入。" << endl;
             continue;
         }
-        string::size_type end = line.find_last_not_of(" \t\r\n");
-        return line.substr(begin, end - begin + 1);
+        // 把去掉空白后的内容逐个字符拼回去
+        string result = "";
+        for (int i = begin; i <= end; ++i) {
+            result += line[i];
+        }
+        return result;
     }
 }
 
@@ -98,7 +139,7 @@ bool validDate(const string& s) {
     if (s[4] != '-' || s[7] != '-') {    // 第 4、7 位必须是 '-'
         return false;
     }
-    for (string::size_type i = 0; i < s.size(); ++i) { // 逐位检查
+    for (int i = 0; i < (int)s.size(); ++i) { // 逐位检查
         if (i == 4 || i == 7) {          // 分隔符位置跳过
             continue;
         }
@@ -106,9 +147,11 @@ bool validDate(const string& s) {
             return false;
         }
     }
-    int y = atoi(s.substr(0, 4).c_str()); // 取年份
-    int m = atoi(s.substr(5, 2).c_str()); // 取月份
-    int d = atoi(s.substr(8, 2).c_str()); // 取日
+    // 字符 '0'~'9' 减去 '0' 就得到对应的数字，再按位拼出年、月、日
+    int y = (s[0] - '0') * 1000 + (s[1] - '0') * 100
+          + (s[2] - '0') * 10 + (s[3] - '0');  // 取年份
+    int m = (s[5] - '0') * 10 + (s[6] - '0');  // 取月份
+    int d = (s[8] - '0') * 10 + (s[9] - '0');  // 取日
     if (y < 1970 || y > 2100) {          // 年范围限制
         return false;
     }
@@ -142,7 +185,7 @@ bool validPhone(const string& s) {
     if (s.size() != 4) {                 // 长度必须是 4
         return false;
     }
-    for (string::size_type i = 0; i < s.size(); ++i) { // 逐位检查
+    for (int i = 0; i < (int)s.size(); ++i) { // 逐位检查
         if (s[i] < '0' || s[i] > '9') {  // 必须都是数字
             return false;
         }
@@ -156,10 +199,18 @@ void printHeader() {
 }
 
 void printOne(const Parcel& p) {
-    // TODO(成员D): 建议用 <iomanip> 的 setw 做列对齐，并按状态显示中文
+    // 把状态数字转成中文，用 if-else 就行
+    string statusText = "未知";
+    if (p.status == STATUS_WAITING) {
+        statusText = "待取";
+    } else if (p.status == STATUS_PICKED) {
+        statusText = "已取";
+    } else if (p.status == STATUS_RETURNED) {
+        statusText = "退回";
+    }
     cout << p.code << " | " << p.receiver << " | " << p.phone << " | "
-              << p.carrier << " | " << p.shelf << " | " << p.inDate << " | "
-              << p.status << " | " << p.pickCode << "\n";
+         << p.carrier << " | " << p.shelf << " | " << p.inDate << " | "
+         << statusText << " | " << p.pickCode << "\n";
 }
 
 void pauseScreen() {

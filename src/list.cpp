@@ -48,3 +48,31 @@ int listLength(Node* head) {
     return cnt;
 }
 //第二次提交 
+/**
+ * @brief c
+ * @param head 链表头结点指针
+ * @param code 目标包裹的运单号（主键，字符串）
+ * @return 找到返回目标结点指针；链表为空或运单号不存在返回 nullptr
+ * @note 用于包裹修改、删除、查重业务，顺序遍历整个链表
+ */
+Node* findNode(Node* head, const std::string& code)
+{
+    // cur作为遍历指针，从头结点开始
+    Node* cur = head;
+
+    // 循环遍历链表，直到走到链表末尾
+    while (cur != nullptr)
+    {
+        // 判断当前结点运单号是否和目标运单号匹配
+        if (cur->data.code == code)
+        {
+            // 匹配成功，直接返回当前结点地址
+            return cur;
+        }
+        // 不匹配，移动指针访问下一个结点
+        cur = cur->next;
+    }
+    // 循环结束仍未找到，代表无匹配包裹记录
+    return nullptr;
+}
+//第三次提交 

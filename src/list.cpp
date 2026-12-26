@@ -76,3 +76,35 @@ Node* findNode(Node* head, const std::string& code)
     return nullptr;
 }
 //第三次提交 
+// 查找某运单号结点的前驱；目标是头结点或不存在时返回 nullptr
+Node* findPrev(Node* head, const std::string& code) {
+    if (head == nullptr) {               // 空表没有前驱
+        return nullptr;                  // 返回空指针
+    }
+    if (head->data.code == code) {       // 如果目标就是头结点
+        return nullptr;                  // 头结点没有前驱
+    }
+    Node* prev = head;                   // prev 指向当前结点的前一个
+    Node* cur = head->next;              // cur 指向当前结点
+    while (cur != nullptr) {             // 一直走到末尾
+        if (cur->data.code == code) {    // 找到目标结点
+            return prev;                 // prev 就是它的前驱
+        }
+        prev = cur;                      // 没找到，两个指针一起后移
+        cur = cur->next;                 // cur 移到下一个
+    }
+    return nullptr;                      // 找完了也没有
+}
+
+// 按取件码查找结点，用于取件功能
+Node* findByPickCode(Node* head, const std::string& pickCode) {
+    Node* cur = head;                        // 从头结点开始找
+    while (cur != nullptr) {                 // 遍历整条链表
+        if (cur->data.pickCode == pickCode) { // 取件码相同
+            return cur;                      // 返回该结点地址
+        }
+        cur = cur->next;                     // 继续看下一个
+    }
+    return nullptr;                          // 没找到返回空指针
+}
+//第四次提交 

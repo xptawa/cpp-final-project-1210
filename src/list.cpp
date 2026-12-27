@@ -108,3 +108,28 @@ Node* findByPickCode(Node* head, const std::string& pickCode) {
     return nullptr;                          // 没找到返回空指针
 }
 //第四次提交 
+// 删除指定运单号的结点，分别处理头结点、中间/尾结点
+bool deleteNode(Node*& head, const std::string& code) {
+    if (head == nullptr) {               // 空表不能删除
+        return false;                    // 返回失败
+    }
+    if (head->data.code == code) {       // 情况一：要删的是头结点
+        Node* old = head;                // 先记住旧头结点
+        head = head->next;               // 头指针移到下一个结点
+        delete old;                      // 释放旧头结点占用的内存
+        return true;                     // 删除成功
+    }
+    Node* prev = head;                   // prev 指向待删结点的前驱
+    while (prev->next != nullptr && prev->next->data.code != code) {
+        prev = prev->next;               // 沿着链表找待删结点的前驱
+    }
+    if (prev->next == nullptr) {         // 走到了末尾还没找到
+        return false;                    // 说明运单号不存在
+    }
+    Node* old = prev->next;              // 记住要删除的结点
+    prev->next = old->next;              // 前驱直接连到待删结点的后继
+    delete old;                          // 释放该结点内存
+    return true;                         // 删除成功
+}
+//第五次提交
+ 

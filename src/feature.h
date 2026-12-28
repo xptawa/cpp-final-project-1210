@@ -5,6 +5,9 @@
 #include <string>
 #include "parcel.h"
 
+// 返回今天的日期字符串 YYYY-MM-DD（供滞留天数计算与入库日期使用）
+std::string todayString();
+
 // 判断是否闰年
 bool isLeapYear(int year);
 

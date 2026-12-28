@@ -117,9 +117,29 @@ void showOverdue(Node* head) {
 }
 
 string suggestShelf(Node* head) {
-    // TODO: 统计每个货架的待取数，选未满载中数量最少的；并列取字母序最小
-    (void)head;
-    return "";
+    string best = "";                    // 最合适的货架号
+    int bestCount = SHELF_CAPACITY + 1;  // 当前最少的待取数（先设成比容量还大）
+    for (char zone = 'A'; zone <= 'F'; ++zone) { // 遍历 6 个货架区
+        for (int slot = 1; slot <= SHELF_CAPACITY; ++slot) { // 遍历每区 20 个格位
+            // 用字符运算拼出货架号，例如 A-03
+            string shelf = "";
+            shelf += zone;                          // 区字母 A~F
+            shelf += '-';                           // 连字符
+            shelf += (char)('0' + slot / 10);       // 格号十位
+            shelf += (char)('0' + slot % 10);       // 格号个位
+            int count = 0;               // 这个货架上的待取包裹数
+            for (Node* cur = head; cur != nullptr; cur = cur->next) { // 遍历链表统计
+                if (cur->data.status == STATUS_WAITING && cur->data.shelf == shelf) {
+                    ++count;             // 待取且属于该货架，计数加一
+                }
+            }
+            if (count < SHELF_CAPACITY && count < bestCount) { // 未满且比当前最优更空
+                bestCount = count;       // 更新最少占用数
+                best = shelf;            // 更新最优货架
+            }
+        }
+    }
+    return best;                         // 返回最优货架（全满则为空字符串）
 }
 
 void showShelfUsage(Node* head) {

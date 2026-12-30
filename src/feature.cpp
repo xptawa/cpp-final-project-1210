@@ -109,11 +109,54 @@ string genPickCode(Node* head, const string& phone, const string& date) {
 }
 
 void showOverdue(Node* head) {
-    // TODO: 遍历，取 status == 0 且 stayDays >= OVERDUE_DAYS 的包裹
-    //       按滞留天数降序输出，标注「超期」或「建议退回」
-    //       列表为空时输出「当前没有超期包裹」
-    (void)head;
-    todo("超期预警");
+    cout << "\n--- 超期预警（滞留 >= " << OVERDUE_DAYS << " 天）---" << endl;
+    string today = todayString();        // 今天日期
+
+    // 第一遍：找一找有没有超期包裹，并记下最大的滞留天数
+    int upper = -1;
+    for (Node* cur = head; cur != nullptr; cur = cur->next) { // 遍历整条链表
+        if (cur->data.status == STATUS_WAITING) { // 只看待取包裹
+            int d = stayDays(cur->data.inDate, today); // 滞留天数
+            if (d >= OVERDUE_DAYS && d > upper) {  // 达到超期阈值且更大
+                upper = d;
+            }
+        }
+    }
+    if (upper == -1) {                   // 一件超期的都没有
+        cout << "当前没有超期包裹。" << endl;
+        return;
+    }
+
+    printHeader();                       // 输出表头
+    int total = 0;                       // 已打印的超期包裹数
+    // 每一轮找出“不超过 upper 的最大滞留天数”，把这一批全部打印，再找下一批
+    while (upper >= OVERDUE_DAYS) {
+        int best = -1;
+        for (Node* cur = head; cur != nullptr; cur = cur->next) { // 找这一轮的最大值
+            if (cur->data.status == STATUS_WAITING) {
+                int d = stayDays(cur->data.inDate, today);
+                if (d >= OVERDUE_DAYS && d <= upper && d > best) {
+                    best = d;
+                }
+            }
+        }
+        if (best == -1) {                // 已经没有更小的了
+            break;
+        }
+        for (Node* cur = head; cur != nullptr; cur = cur->next) { // 打印滞留在 best 天的
+            if (cur->data.status == STATUS_WAITING) {
+                int d = stayDays(cur->data.inDate, today);
+                if (d == best) {
+                    printOne(cur->data); // 输出包裹信息
+                    cout << "    滞留 " << d << " 天  "
+                         << (d >= RETURN_DAYS ? "【建议退回】" : "【超期】") << endl;
+                    ++total;
+                }
+            }
+        }
+        upper = best - 1;                // 下一轮只找更小的滞留天数
+    }
+    cout << "共 " << total << " 件超期包裹。" << endl;
 }
 
 string suggestShelf(Node* head) {

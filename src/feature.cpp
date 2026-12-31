@@ -10,12 +10,6 @@ using namespace std;
 // 规则定义见 docs/01-场景定义书.md 第 5 节
 // ============================================================
 
-namespace {
-void todo(const char* name) {
-    cout << "【待实现】" << name << " 功能尚未完成。" << endl;
-}
-}
-
 bool isLeapYear(int year) {
     // 闰年规则：能被 4 整除但不能被 100 整除，或者能被 400 整除
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
@@ -186,7 +180,42 @@ string suggestShelf(Node* head) {
 }
 
 void showShelfUsage(Node* head) {
-    // TODO: 输出每个货架的占用数与占用率；>= 80% 标「接近满载」，= 100% 标「已满」
-    (void)head;
-    todo("货架容量监控");
+    cout << "\n--- 货架容量监控（每架 " << SHELF_CAPACITY << " 格）---" << endl;
+    int nearFull = 0;                    // 接近满载的货架数
+    int full = 0;                        // 已满的货架数
+    for (char zone = 'A'; zone <= 'F'; ++zone) { // 遍历 6 个区
+        for (int slot = 1; slot <= SHELF_CAPACITY; ++slot) { // 遍历 20 个格位
+            // 用字符运算拼出货架号，例如 A-03
+            string shelf = "";
+            shelf += zone;
+            shelf += '-';
+            shelf += (char)('0' + slot / 10);
+            shelf += (char)('0' + slot % 10);
+            int count = 0;               // 该货架待取数
+            for (Node* cur = head; cur != nullptr; cur = cur->next) { // 统计
+                if (cur->data.status == STATUS_WAITING && cur->data.shelf == shelf) {
+                    ++count;
+                }
+            }
+            if (count == 0) {            // 空货架不打印，避免输出 120 行
+                continue;
+            }
+            int percent = count * 100 / SHELF_CAPACITY; // 占用百分比
+            cout << shelf << "：占用 " << count << "/" << SHELF_CAPACITY
+                 << "（" << percent << "%）";
+            if (count == SHELF_CAPACITY) { // 已满
+                cout << " 【已满】";
+                ++full;
+            } else if (percent >= 80) {  // 接近满载
+                cout << " 【接近满载】";
+                ++nearFull;
+            }
+            cout << endl;
+        }
+    }
+    if (nearFull == 0 && full == 0) {    // 没有需要预警的货架
+        cout << "暂无货架预警。" << endl;
+    } else {
+        cout << "预警：已满 " << full << " 个，接近满载 " << nearFull << " 个。" << endl;
+    }
 }

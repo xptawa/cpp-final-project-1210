@@ -4,6 +4,9 @@
 #include "ui.h"
 
 namespace {
+// 功能：输出未找到符合查询条件的包裹时的提示信息。
+// 参数：无。
+// 返回值：无。
 void printNoResult() {
     std::cout << "未找到符合条件的包裹。" << std::endl;
 }
@@ -11,6 +14,9 @@ void printNoResult() {
 }
 
 // 查询菜单
+// 功能：显示包裹查询菜单，并根据用户选择调用对应查询函数。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryMenu(Node* head) {
     std::cout << "\n===== 包裹查询 =====" << std::endl;
     std::cout << "1. 按运单号查询" << std::endl;
@@ -35,6 +41,9 @@ void queryMenu(Node* head) {
 }
 
 // 按运单号精确查询
+// 功能：根据用户输入的运单号精确查询包裹并显示结果。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryByCode(Node* head) {
     std::string code = inputLine("请输入运单号：");
     Node* p = findNode(head, code);
@@ -49,6 +58,9 @@ void queryByCode(Node* head) {
 }
 
 // 按收件人关键词查询
+// 功能：根据收件人姓名或关键词进行子串匹配，并显示所有符合条件的包裹。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryByReceiver(Node* head) {
     std::string keyword = inputLine("请输入收件人姓名或关键词：");
     Node* p = head;
@@ -69,6 +81,9 @@ void queryByReceiver(Node* head) {
 }
 
 // 按手机尾号查询（输入几位就匹配几位）
+// 功能：根据用户输入的手机尾号进行后缀匹配，并显示符合条件的包裹。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryByPhone(Node* head) {
     std::string suffix = inputLine("请输入手机尾号：");
     Node* p = head;
@@ -92,6 +107,9 @@ void queryByPhone(Node* head) {
 }
 
 // 按货架号精确查询
+// 功能：根据货架号精确查询并显示该货架上的包裹。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryByShelf(Node* head) {
     std::string shelf = inputLine("请输入货架号：");
     Node* p = head;
@@ -112,6 +130,9 @@ void queryByShelf(Node* head) {
 }
 
 // 按状态查询：0待取，1已取，2已退回
+// 功能：根据用户选择的包裹状态查询并显示符合条件的包裹。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryByStatus(Node* head) {
     std::cout << "0. 待取件" << std::endl;
     std::cout << "1. 已取件" << std::endl;
@@ -136,6 +157,9 @@ void queryByStatus(Node* head) {
 }
 
 // 显示全部包裹
+// 功能：遍历并显示链表中的全部包裹；链表为空时输出提示。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void queryAll(Node* head) {
     if (head == nullptr) {
         std::cout << "暂无数据。" << std::endl;

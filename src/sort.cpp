@@ -9,6 +9,9 @@ namespace {
 
 // 将 YYYY-MM-DD 转换为当天零点对应的 time_t。
 // 如果日期格式不正确，返回 false。
+// 功能：将 YYYY-MM-DD 格式的日期转换为当天零点对应的 time_t，并检查日期是否合法。
+// 参数：dateText，待转换的日期字符串；result，用于接收转换后的时间值。
+// 返回值：转换成功且日期合法时返回 true，否则返回 false。
 bool parseDate(const std::string& dateText, std::time_t& result) {
     if (dateText.length() != 10 ||
         dateText[4] != '-' || dateText[7] != '-') {
@@ -56,6 +59,9 @@ bool parseDate(const std::string& dateText, std::time_t& result) {
 
 // 计算包裹从入库日期到今天已经滞留的天数。
 // 日期无效时返回 0。
+// 功能：计算包裹从入库日期到当前日期已经滞留的整天数。
+// 参数：inDate，包裹的入库日期，格式为 YYYY-MM-DD。
+// 返回值：计算得到的滞留天数；日期无效或时间转换失败时返回 0。
 int getStayDays(const std::string& inDate) {
     std::time_t parcelTime;
     if (!parseDate(inDate, parcelTime)) {
@@ -84,6 +90,9 @@ int getStayDays(const std::string& inDate) {
 }
 
 // 显示当前链表中的全部包裹。
+// 功能：按当前链表顺序显示全部包裹，链表为空时输出提示。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void showSortedList(Node* head) {
     if (head == NULL) {
         std::cout << "暂无数据。" << std::endl;
@@ -102,6 +111,9 @@ void showSortedList(Node* head) {
 } // namespace
 
 // 排序菜单
+// 功能：显示排序菜单，并根据用户选择调用相应的排序函数。
+// 参数：head，包裹单链表的头指针引用；排序过程中调整结点的数据域。
+// 返回值：无。
 void sortMenu(Node*& head) {
     std::cout << "\n===== 包裹排序 =====" << std::endl;
     std::cout << "1. 按入库日期升序" << std::endl;
@@ -127,6 +139,9 @@ void sortMenu(Node*& head) {
 }
 
 // 按入库日期升序：较早入库的包裹排在前面。
+// 功能：按照包裹入库日期升序排列链表中的包裹。
+// 参数：head，包裹单链表的头指针；函数只交换结点的数据域，不改变链表指针结构。
+// 返回值：无。
 void sortByDate(Node* head) {
     if (head == NULL) {
         std::cout << "暂无数据。" << std::endl;
@@ -159,6 +174,9 @@ void sortByDate(Node* head) {
 }
 
 // 按货架号升序。
+// 功能：按照货架号升序排列链表中的包裹。
+// 参数：head，包裹单链表的头指针；函数只交换结点的数据域，不改变链表指针结构。
+// 返回值：无。
 void sortByShelf(Node* head) {
     if (head == NULL) {
         std::cout << "暂无数据。" << std::endl;
@@ -190,6 +208,9 @@ void sortByShelf(Node* head) {
 }
 
 // 按滞留天数降序：滞留时间较长的包裹排在前面。
+// 功能：按照包裹滞留天数降序排列，滞留时间较长的包裹排在前面。
+// 参数：head，包裹单链表的头指针；函数只交换结点的数据域，不改变链表指针结构。
+// 返回值：无。
 void sortByStayDays(Node* head) {
     if (head == NULL) {
         std::cout << "暂无数据。" << std::endl;

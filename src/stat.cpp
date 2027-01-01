@@ -10,6 +10,9 @@
 namespace {
 
 // 解析 YYYY-MM-DD 日期；格式或日期本身不合法时返回 false。
+// 功能：解析 YYYY-MM-DD 格式的日期，并检查日期本身是否合法。
+// 参数：text，待解析的日期字符串；result，用于接收转换后的时间值。
+// 返回值：日期格式正确且转换成功时返回 true，否则返回 false。
 bool parseDate(const std::string& text, std::time_t& result) {
     if (text.length() != 10 || text[4] != '-' || text[7] != '-') return false;
 
@@ -36,6 +39,9 @@ bool parseDate(const std::string& text, std::time_t& result) {
 }
 
 // 计算入库日至今天的整天数。
+// 功能：计算从包裹入库日期到今天经过的整天数。
+// 参数：inDate，包裹的入库日期；days，用于接收计算得到的滞留天数。
+// 返回值：日期有效且计算成功时返回 true，否则返回 false。
 bool calculateStayDays(const std::string& inDate, int& days) {
     std::time_t inTime;
     if (!parseDate(inDate, inTime)) return false;
@@ -57,6 +63,9 @@ bool calculateStayDays(const std::string& inDate, int& days) {
     return true;
 }
 
+// 功能：检查包裹链表是否为空；为空时输出提示信息。
+// 参数：head，包裹单链表的头指针。
+// 返回值：链表为空时返回 true，否则返回 false。
 bool checkEmpty(Node* head) {
     if (head == NULL) {
         std::cout << "暂无数据。" << std::endl;
@@ -68,6 +77,9 @@ bool checkEmpty(Node* head) {
 } // namespace
 
 // 统计菜单
+// 功能：显示统计报表菜单，并根据用户选择调用相应统计函数。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void statMenu(Node* head) {
     std::cout << "\n===== 统计报表 =====" << std::endl;
     std::cout << "1. 按包裹状态统计" << std::endl;
@@ -89,6 +101,9 @@ void statMenu(Node* head) {
 }
 
 // 按状态统计数量和占比。
+// 功能：统计待取、已取、已退回及其他状态的包裹数量和占比。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void countByStatus(Node* head) {
     if (checkEmpty(head)) return;
 
@@ -119,6 +134,9 @@ void countByStatus(Node* head) {
 }
 
 // 按链表中实际出现的快递公司名称统计，不把公司名称写死。
+// 功能：按照包裹记录中的快递公司名称统计各公司的包裹数量和占比。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void countByCarrier(Node* head) {
     if (checkEmpty(head)) return;
 
@@ -146,6 +164,9 @@ void countByCarrier(Node* head) {
 }
 
 // 按货架统计待取包裹数量和占用率。
+// 功能：统计各货架上待取包裹的数量，并根据货架容量计算占用率。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void countByShelf(Node* head) {
     if (checkEmpty(head)) return;
 
@@ -181,6 +202,9 @@ void countByShelf(Node* head) {
 }
 
 // 只计算状态为待取的包裹。
+// 功能：计算所有日期有效的待取包裹的平均滞留天数。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void avgStayDays(Node* head) {
     if (checkEmpty(head)) return;
 
@@ -215,6 +239,9 @@ void avgStayDays(Node* head) {
 }
 
 // 按日期区间统计入库量，开始和结束日期均包含在内。
+// 功能：根据用户输入的起止日期，统计该日期区间内的包裹入库数量。
+// 参数：head，包裹单链表的头指针。
+// 返回值：无。
 void statByDateRange(Node* head) {
     if (checkEmpty(head)) return;
 
